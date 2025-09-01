@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura e Luta: Quizz de Capoeira</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Aventura na Roda</h1>
+        <div id="quiz-box">
+            <h2 id="question">Pergunta da aventura...</h2>
+            <div id="answer-buttons">
+                <button class="btn">Resposta A</button>
+                <button class="btn">Resposta B</button>
+                <button class="btn">Resposta C</button>
+                <button class="btn">Resposta D</button>
+            </div>
+            <button id="next-btn">Próxima</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>body {
+    background-color: #f0f0f0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background-color: #fff;
+    padding: 20px 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 90%;
+    max-width: 600px;
+    text-align: center;
+}
+
+h1 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+#quiz-box {
+    margin-top: 20px;
+}
+
+#question {
+    font-size: 1.5rem;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+#answer-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.btn {
+    background-color: #007bff;
+    color: white;
+    padding: 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+}
+
+#next-btn {
+    background-color: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-size: 1.1rem;
+    transition: background-color 0.3s;
+}
+
+#next-btn:hover {
+    background-color: #218838;
+}const questions = [
+    {
+        question: "Você entra em uma roda de capoeira. Qual é a primeira coisa que você faz?",
+        answers: [
+            { text: "Entra na ginga para sentir o ritmo.", correct: true },
+            { text: "Tenta um golpe de ataque para surpreender.", correct: false },
+            { text: "Fica parado, esperando o mestre começar.", correct: false },
+            { text: "Dá um salto para impressionar a todos.", correct: false }
+        ]
+    },
+    {
+        question: "Durante um jogo, seu adversário faz um movimento de esquiva. O que você faz em seguida?",
+        answers: [
+            { text: "Tenta acertá-lo com um golpe direto.", correct: false },
+            { text: "Mantém a ginga e procura uma abertura.", correct: true },
+            { text: "Sai da roda para descansar.", correct: false },
+            { text: "Abaixa e espera ele se mover.", correct: false }
+        ]
+    },
+    {
+        question: "Você ouve o toque de 'Benguela' no berimbau. O que isso significa?",
+        answers: [
+            { text: "O jogo deve ser mais rápido e agressivo.", correct: false },
+            { text: "É um jogo mais lento, focado na malícia.", correct: true },
+            { text: "É um toque de aviso para os novatos.", correct: false },
+            { text: "A roda vai terminar.", correct: false }
+        ]
+    }
+];
+
+const questionElement = document.getElementById("question");
+const answerButtonsElement = document.getElementById("answer-buttons");
+const nextButton = document.getElementById("next-btn");
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    nextButton.innerHTML = "Próxima";
+    showQuestion();
+}
+
+function showQuestion() {
+    resetState();
+    let currentQuestion = questions[currentQuestionIndex];
+    let questionNo = currentQuestionIndex + 1;
+    questionElement.innerHTML = questionNo + ". " + currentQuestion.question;
+
+    currentQuestion.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.innerHTML = answer.text;
+        button.classList.add("btn");
+        answerButtonsElement.appendChild(button);
+        if (answer.correct) {
+            button.dataset.correct = answer.correct;
+        }
+        button.addEventListener("click", selectAnswer);
+    });
+}
+
+function resetState() {
+    nextButton.style.display = "none";
+    while (answerButtonsElement.firstChild) {
+        answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+    }
+}
+
+function selectAnswer(e) {
+    const selectedBtn = e.target;
+    const isCorrect = selectedBtn.dataset.correct === "true";
+    if (isCorrect) {
+        selectedBtn.classList.add("correct");
+        score++;
+    } else {
+        selectedBtn.classList.add("incorrect");
+    }
+    Array.from(answerButtonsElement.children).forEach(button => {
+        if (button.dataset.correct === "true") {
+            button.classList.add("correct");
+        }
+        button.disabled = true;
+    });
+    nextButton.style.display = "block";
+}
+
+function showScore() {
+    resetState();
+    questionElement.innerHTML = `Você terminou a sua aventura! Sua pontuação é ${score} de ${questions.length}!`;
+    nextButton.innerHTML = "Começar de novo";
+    nextButton.style.display = "block";
+}
+
+function handleNextButton() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+        showQuestion();
+    } else {
+        showScore();
+    }
+}
+
+nextButton.addEventListener("click", () => {
+    if (currentQuestionIndex < questions.length) {
+        handleNextButton();
+    } else {
+        startQuiz();
+    }
+});
+
+startQuiz();
